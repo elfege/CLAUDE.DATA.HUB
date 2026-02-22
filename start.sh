@@ -4,7 +4,9 @@
 # ║  Pulls secrets, configures env, starts Docker Compose stack         ║
 # ╚═══════════════════════════════════════════════════════════════════════╝
 
-set -euo pipefail
+set -eo pipefail
+# NOTE: -u (nounset) deferred — external utils (.bash_utils, logger.sh) use
+# uninitialized variables.  We enable it after sourcing + AWS pulls are done.
 
 # ── Script location ───────────────────────────────────────────────────────────
 SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
@@ -30,13 +32,16 @@ echo ""
 echo -e "${YELLOW:-}Pulling secrets from AWS Secrets Manager...${NC:-}"
 
 set -a
+pull_aws_secrets HUB-Secrets 1
 pull_aws_secrets ELFEGE-secrets 1
-pull_aws_secrets NVR-Secrets 1
 set +a
 
-# ── Generate HUB_API_TOKEN if not set ─────────────────────────────────────────
+# Now safe to enable nounset
+set -u
+
+# ── Validate HUB_API_TOKEN ───────────────────────────────────────────────────
 if [[ -z "${HUB_API_TOKEN:-}" ]]; then
-    echo -e "${YELLOW:-}HUB_API_TOKEN not set — generating ephemeral token${NC:-}"
+    echo -e "${YELLOW:-}HUB_API_TOKEN not in AWS — generating ephemeral token${NC:-}"
     export HUB_API_TOKEN=$(python3 -c "import secrets; print(secrets.token_urlsafe(36))")
     echo -e "${GREEN:-}Token generated (ephemeral — will change on next restart)${NC:-}"
     echo -e "${YELLOW:-}  To persist: push_secret_to_aws 'HUB-Secrets' HUB_API_TOKEN '${HUB_API_TOKEN}' 1${NC:-}"
@@ -44,19 +49,25 @@ else
     echo -e "${GREEN:-}HUB_API_TOKEN loaded from AWS${NC:-}"
 fi
 
-# ── Validate critical env vars ────────────────────────────────────────────────
+# ── Validate required secrets ─────────────────────────────────────────────────
 missing=()
-[[ -z "${ANTHROPIC_API_KEY:-}" ]] && missing+=("ANTHROPIC_API_KEY")
+[[ -z "${POSTGRES_USER:-}" ]]     && missing+=("POSTGRES_USER")
+[[ -z "${POSTGRES_PASSWORD:-}" ]] && missing+=("POSTGRES_PASSWORD")
+[[ -z "${POSTGRES_DB:-}" ]]       && missing+=("POSTGRES_DB")
 
 if [[ ${#missing[@]} -gt 0 ]]; then
-    echo -e "${YELLOW:-}WARNING: Missing optional secrets: ${missing[*]}${NC:-}"
-    echo -e "${YELLOW:-}  Some features may be unavailable.${NC:-}"
+    echo -e "${RED:-}FATAL: Missing required secrets from HUB-Secrets: ${missing[*]}${NC:-}"
+    echo -e "${RED:-}  Run: pull_aws_secrets HUB-Secrets 1${NC:-}"
+    exit 1
 fi
 
-# ── Export for docker-compose ─────────────────────────────────────────────────
-export POSTGRES_USER="${POSTGRES_USER:-hub}"
-export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-hub_dev_password}"
-export POSTGRES_DB="${POSTGRES_DB:-claude_hub}"
+# ── Optional secrets ──────────────────────────────────────────────────────────
+if [[ -z "${ANTHROPIC_API_KEY:-}" ]]; then
+    echo -e "${YELLOW:-}WARNING: ANTHROPIC_API_KEY not set — AI features unavailable${NC:-}"
+fi
+
+# ── Construct DATABASE_URL at runtime ─────────────────────────────────────────
+export DATABASE_URL="postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hub-postgres:5432/${POSTGRES_DB}"
 
 # ── Show config summary ──────────────────────────────────────────────────────
 echo ""

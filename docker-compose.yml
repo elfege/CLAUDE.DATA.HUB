@@ -6,9 +6,9 @@ services:
     ports:
       - "8200:8000"
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hub-postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: ${DATABASE_URL}
       MQTT_BROKER: hub-mosquitto
-      MQTT_PORT: 1883
+      MQTT_PORT: "1883"
       HUB_API_TOKEN: ${HUB_API_TOKEN:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
