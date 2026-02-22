@@ -1,0 +1,12 @@
+.env
+venv/
+__pycache__/
+*.pyc
+.claude/
+mosquitto/data/
+mosquitto/log/
+postgres_data/
+*.egg-info/
+dist/
+build/
+.mypy_cache/

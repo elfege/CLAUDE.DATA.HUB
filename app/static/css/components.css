@@ -1,0 +1,404 @@
+/* === Cards === */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+}
+
+/* === Compose Box === */
+.compose-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.compose-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.compose-row label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    min-width: 60px;
+    font-weight: 500;
+}
+
+.compose-input, .compose-select, .compose-textarea {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+}
+
+.compose-input:focus, .compose-select:focus, .compose-textarea:focus {
+    outline: none;
+    border-color: var(--border-focus);
+}
+
+.compose-textarea {
+    min-height: 100px;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.compose-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* === Buttons === */
+.btn {
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-sans);
+}
+
+.btn-primary {
+    background: var(--accent-blue);
+    color: #fff;
+    border-color: var(--accent-blue);
+}
+
+.btn-primary:hover { opacity: 0.85; }
+
+.btn-secondary {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover { background: var(--border); }
+
+.btn-danger {
+    background: transparent;
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+
+.btn-danger:hover { background: rgba(248,81,73,0.1); }
+
+.btn-small {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+}
+
+/* === Status Badges === */
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-pending  { background: rgba(210,153,34,0.15); color: var(--status-pending); }
+.badge-ack      { background: rgba(88,166,255,0.15); color: var(--status-ack); }
+.badge-resolved { background: rgba(63,185,80,0.15);  color: var(--status-resolved); }
+.badge-online   { background: rgba(63,185,80,0.15);  color: var(--status-online); }
+.badge-offline  { background: rgba(110,118,129,0.15); color: var(--status-offline); }
+
+/* === Message Feed === */
+.message-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.message-item:hover {
+    border-color: var(--border-focus);
+}
+
+.message-item.is-user {
+    border-left: 3px solid var(--accent-purple);
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.message-route {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+}
+
+.message-route .from { color: var(--accent-green); }
+.message-route .arrow { color: var(--text-muted); margin: 0 6px; }
+.message-route .to { color: var(--accent-orange); }
+
+.message-subject {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.message-body {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.message-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* === Thread View === */
+.thread-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.thread-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.thread-card:hover { border-color: var(--border-focus); }
+
+.thread-summary {
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.thread-subject { font-weight: 600; font-size: 0.9rem; }
+
+.thread-info {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 12px;
+}
+
+.thread-messages {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+}
+
+.thread-messages.expanded {
+    display: block;
+}
+
+.thread-msg {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+}
+
+.thread-msg:last-child { border-bottom: none; }
+
+.thread-msg-sender {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent-green);
+    margin-bottom: 2px;
+}
+
+.thread-msg-body {
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+}
+
+/* === Instance Cards === */
+.instance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.instance-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+}
+
+.instance-name {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.instance-detail {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+
+.instance-heartbeat {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+/* === Project Form === */
+.project-form {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-family: var(--font-sans);
+}
+
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+}
+
+/* === Knowledge Cards === */
+.knowledge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.knowledge-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+}
+
+.knowledge-category {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--accent-purple);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.knowledge-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+}
+
+.knowledge-content {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.knowledge-tags {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    background: rgba(88,166,255,0.1);
+    color: var(--accent-blue);
+    border-radius: 10px;
+}
+
+/* === Empty State === */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* === Toast / Notification === */
+.toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-blue);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    box-shadow: var(--shadow);
+    animation: slideIn 0.2s ease-out;
+    max-width: 350px;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+}

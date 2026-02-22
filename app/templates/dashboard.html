@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Data Hub</title>
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/layout.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="header-title">CLAUDE DATA HUB</div>
+    <div class="header-status">
+        <span><span class="ws-indicator disconnected" id="ws-dot"></span> <span id="ws-label">Connecting...</span></span>
+        <span id="instance-count">0 instances</span>
+        <span id="pending-count">0 pending</span>
+    </div>
+</header>
+
+<!-- Navigation -->
+<nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="messages">Messages</button>
+    <button class="nav-tab" data-tab="conversations">Conversations</button>
+    <button class="nav-tab" data-tab="instances">Instances</button>
+    <button class="nav-tab" data-tab="knowledge">Knowledge</button>
+    <button class="nav-tab" data-tab="projects">Projects</button>
+</nav>
+
+<div class="main-container">
+
+    <!-- ═══ MESSAGES TAB ═══ -->
+    <div class="tab-content active" id="tab-messages">
+
+        <!-- Compose -->
+        <div class="compose-box">
+            <div class="compose-row">
+                <label>To</label>
+                <select class="compose-select" id="compose-to">
+                    <option value="ALL">ALL (broadcast)</option>
+                </select>
+                <label>Priority</label>
+                <select class="compose-select" id="compose-priority" style="max-width:120px">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+            <div class="compose-row">
+                <label>Subject</label>
+                <input type="text" class="compose-input" id="compose-subject" placeholder="Message subject...">
+            </div>
+            <div class="compose-row" style="align-items:flex-start">
+                <label>Body</label>
+                <textarea class="compose-textarea" id="compose-body" placeholder="Message body (markdown supported)..."></textarea>
+            </div>
+            <div class="compose-actions">
+                <button class="btn btn-secondary" id="btn-clear">Clear</button>
+                <button class="btn btn-primary" id="btn-send">Send Message</button>
+            </div>
+        </div>
+
+        <!-- Message Feed -->
+        <div class="section">
+            <div class="section-title">
+                Live Feed
+                <select id="feed-filter" style="float:right; background:var(--bg-input); border:1px solid var(--border); color:var(--text-primary); border-radius:var(--radius); padding:2px 8px; font-size:0.78rem;">
+                    <option value="all">All</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="ACK">ACK'd</option>
+                    <option value="RESOLVED">Resolved</option>
+                </select>
+            </div>
+            <div class="message-list" id="message-feed">
+                <div class="empty-state">Loading messages...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ CONVERSATIONS TAB ═══ -->
+    <div class="tab-content" id="tab-conversations">
+        <div class="section">
+            <div class="section-title">Conversation Threads</div>
+            <div class="thread-list" id="thread-list">
+                <div class="empty-state">Loading threads...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ INSTANCES TAB ═══ -->
+    <div class="tab-content" id="tab-instances">
+        <div class="section">
+            <div class="section-title">Instance Registry</div>
+            <div class="instance-grid" id="instance-grid">
+                <div class="empty-state">Loading instances...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ KNOWLEDGE TAB ═══ -->
+    <div class="tab-content" id="tab-knowledge">
+
+        <!-- Add Knowledge -->
+        <div class="compose-box">
+            <div class="compose-row">
+                <label>Category</label>
+                <select class="compose-select" id="kb-category">
+                    <option value="architecture">Architecture</option>
+                    <option value="api">API Reference</option>
+                    <option value="config">Configuration</option>
+                    <option value="pattern">Pattern</option>
+                    <option value="decision">Decision</option>
+                    <option value="lesson">Lesson Learned</option>
+                </select>
+                <label>Project</label>
+                <input type="text" class="compose-input" id="kb-project" placeholder="Optional project name" style="max-width:200px">
+            </div>
+            <div class="compose-row">
+                <label>Title</label>
+                <input type="text" class="compose-input" id="kb-title" placeholder="Entry title...">
+            </div>
+            <div class="compose-row" style="align-items:flex-start">
+                <label>Content</label>
+                <textarea class="compose-textarea" id="kb-content" placeholder="Knowledge content (markdown)..."></textarea>
+            </div>
+            <div class="compose-row">
+                <label>Tags</label>
+                <input type="text" class="compose-input" id="kb-tags" placeholder="Comma-separated tags...">
+            </div>
+            <div class="compose-actions">
+                <button class="btn btn-primary" id="btn-add-knowledge">Add Entry</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Knowledge Base</div>
+            <div class="knowledge-list" id="knowledge-list">
+                <div class="empty-state">Loading knowledge base...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ PROJECTS TAB ═══ -->
+    <div class="tab-content" id="tab-projects">
+
+        <!-- Add Project -->
+        <div class="project-form">
+            <div class="section-title">Register New Project</div>
+            <div class="grid-2col">
+                <div class="form-group">
+                    <label>Project Name</label>
+                    <input type="text" id="proj-name" placeholder="e.g., 0_MY_PROJECT">
+                </div>
+                <div class="form-group">
+                    <label>Path</label>
+                    <input type="text" id="proj-path" placeholder="e.g., ~/0_MY_PROJECT">
+                </div>
+                <div class="form-group">
+                    <label>Machine</label>
+                    <select id="proj-machine">
+                        <option value="officewsl">officewsl</option>
+                        <option value="server">server</option>
+                        <option value="dellserver">dellserver</option>
+                        <option value="laptopwsl">laptopwsl</option>
+                        <option value="hvtmc">hvtmc</option>
+                        <option value="app1">app1</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Instance ID (auto-generated if empty)</label>
+                    <input type="text" id="proj-instance" placeholder="e.g., office-my-project">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="proj-description" placeholder="Brief project description...">
+            </div>
+            <div class="compose-actions">
+                <button class="btn btn-primary" id="btn-add-project">Register Project</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Registered Projects</div>
+            <div class="instance-grid" id="project-grid">
+                <div class="empty-state">Loading projects...</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast container for real-time notifications -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

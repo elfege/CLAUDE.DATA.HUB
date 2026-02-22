@@ -1,0 +1,60 @@
+services:
+  hub-app:
+    build: .
+    container_name: claude-data-hub
+    restart: unless-stopped
+    ports:
+      - "8200:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hub-postgres:5432/${POSTGRES_DB}
+      MQTT_BROKER: hub-mosquitto
+      MQTT_PORT: 1883
+      HUB_API_TOKEN: ${HUB_API_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./app:/app
+    depends_on:
+      hub-postgres:
+        condition: service_healthy
+      hub-mosquitto:
+        condition: service_started
+    networks:
+      - hub-net
+
+  hub-postgres:
+    image: postgres:16-alpine
+    container_name: hub-postgres
+    restart: unless-stopped
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hub-net
+
+  hub-mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: hub-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1885:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - hub-net
+
+networks:
+  hub-net:
+    driver: bridge
